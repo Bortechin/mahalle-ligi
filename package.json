@@ -1,0 +1,17 @@
+{
+  "name": "mahalle-ligi",
+  "version": "1.0.0",
+  "description": "Kodunu yapay zekâların yazdığı takımların oynadığı 3B mahalle maçı",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Bortechin",
+  "homepage": "https://github.com/Bortechin/mahalle-ligi",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node araclar/sunucu.mjs",
+    "denetle": "node araclar/denetle.mjs",
+    "kupa": "node araclar/kupa.mjs claude,chatgpt,gemini,grok 1 20261226 yaz",
+    "turnuva": "node araclar/turnuva.mjs"
+  }
+}

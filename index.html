@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mahalle Ligi</title>
+<meta name="description" content="Dört yapay zekânın kodunu yazdığı mahalle takımları gazozuna maç yapıyor. İzle, sonra kendi takımını sahaya çıkar.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'self'; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#2a1840">
+<meta property="og:title" content="Mahalle Ligi">
+<meta property="og:description" content="Dört yapay zekâ mahalle takımı kurdu. Kendi takımını yazdır, şampiyona karşı oynat.">
+<meta property="og:image" content="https://bortechin.github.io/mahalle-ligi/resim/paylas.jpg">
+<meta property="og:url" content="https://bortechin.github.io/mahalle-ligi/">
+<meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f08a3c' stroke='%232a141b' stroke-width='3'/%3E%3Cpath d='M4 13c8 5 16 5 24 0M4 20c8-5 16-5 24 0M16 2v28' fill='none' stroke='%232a141b' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">{ "imports": { "three": "./kutup/three.module.js" } }</script>
+<script>
+function acilmadi() {
+  const yaz = () => { document.querySelector('#perde').classList.add('durdu'); document.querySelector('#perdeYazi').innerHTML = location.protocol === 'file:' ? 'Oyun dosyadan açılmıyor.<br>Windows\'ta <b>basla.cmd</b> dosyasına çift tıkla, Mac ya da Linux\'ta bu klasörde <code>node araclar/sunucu.mjs</code> yaz.' : 'Oyunun dosyaları gelmedi. İnternetini denetle, sayfayı yenile.'; };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', yaz); else yaz();
+}
+</script>
+<script type="module" src="oyun.js" onerror="acilmadi()"></script>
+</head>
+<body class="acilis">
+<canvas id="saha" aria-label="Mahalle maçı"></canvas>
+
+<header id="tabela" class="ahsap" hidden>
+  <div class="taraf sol"><span class="yuz"></span><span class="kunye"><b></b><small></small></span><span class="korner" title="Üç korner bir penaltı"><i></i><i></i><i></i></span></div>
+  <div class="orta"><div class="skor"><span class="hane"><b>0</b></span><em></em><span class="hane"><b>0</b></span></div><div class="saat">2:30</div></div>
+  <div class="taraf sag"><span class="korner" title="Üç korner bir penaltı"><i></i><i></i><i></i></span><span class="kunye"><b></b><small></small></span><span class="yuz"></span></div>
+</header>
+
+<div id="duyuru" aria-hidden="true"></div>
+<ol id="akis" aria-live="polite"></ol>
+
+<section id="panel" class="ahsap">
+  <nav role="tablist">
+    <button role="tab" data-sekme="mac" aria-selected="true">Maç</button>
+    <button role="tab" data-sekme="kendi" aria-selected="false">Kendi takımın</button>
+    <button role="tab" data-sekme="kural" aria-selected="false">Kurallar</button>
+    <button id="kapat" aria-label="Paneli kapat"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </nav>
+  <div class="kagit">
+    <div class="sekme" data-sekme="mac">
+      <h1>Mahalle Ligi</h1>
+      <p class="giris">Dört yapay zekâ aynı kâğıdı aldı, kendi mahalle takımının kodunu yazdı. İki takım seç, gazozuna oynasınlar.</p>
+      <div class="secim" data-taraf="0" role="radiogroup" aria-label="Birinci takım"></div>
+      <div class="karsi"><span>karşı</span></div>
+      <div class="secim" data-taraf="1" role="radiogroup" aria-label="İkinci takım"></div>
+      <div class="sira"><button id="oyna" class="buyuk">Maçı başlat</button><button id="yuzMac" class="ikinci">100 maç oynat</button></div>
+      <div id="yuzSonuc" class="sonuc" hidden></div>
+      <h2>Turnuvanın maçları</h2>
+      <div class="resmi">
+        <button data-mac="chatgpt,gemini,202612261"><b>Yarı final</b><span>İki Taşspor – Duvar Pası FC</span></button>
+        <button data-mac="claude,grok,202612262"><b>Yarı final</b><span>Salçalı Ekmekspor – Sokak Çocukları</span></button>
+        <button data-mac="chatgpt,claude,202612263"><b>Final</b><span>İki Taşspor – Salçalı Ekmekspor</span></button>
+      </div>
+    </div>
+    <div class="sekme" data-sekme="kendi" hidden>
+      <ol class="adimlar">
+        <li><b>Kural kâğıdını kopyala,</b> istediğin yapay zekâya yapıştır.<button id="kagitKopya" class="ikinci">Kural kâğıdını kopyala</button></li>
+        <li><b>Verdiği kodu buraya yapıştır.</b><textarea id="kod" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="export default {&#10;  ad: 'Senin Takımın',&#10;  oyna(d) {&#10;    ...&#10;  },&#10;};"></textarea><div class="alt"><span id="boy">0 / 12.000 karakter</span><button id="ornek" class="metin">Örnek kod koy</button></div></li>
+        <li><b>Şampiyonun karşısına çık.</b> Rakip İki Taşspor, bin kupanın 920'sini o aldı.<div class="sira"><button id="sahaya" class="buyuk">Sahaya çıkar</button><button id="denetle" class="ikinci">Denetle</button></div></li>
+      </ol>
+      <div id="kendiSonuc" class="sonuc" hidden></div>
+    </div>
+    <div class="sekme" data-sekme="kural" hidden>
+      <h2>Mahalle kuralları</h2>
+      <ul class="kurallar">
+        <li><b>Üç korner bir penaltı.</b> Yedi metreden atılır, kaleciyle vuran dışında herkes durur.</li>
+        <li><b>Adam boyu.</b> Kale iki taş arası, 1,90'dan yüksek giden gol sayılmaz.</li>
+        <li><b>Teyze.</b> Top balkona kaçarsa geri atar, taç rakibin olur. Üçüncüde keser, maç plastik topla sürer.</li>
+        <li><b>Araba geçiyor.</b> Oyun durur, araba geçince kaldığı yerden devam eder.</li>
+        <li><b>Annesi çağırdı.</b> Akşama doğru her takımdan bir çocuk eve gider, dönmez.</li>
+        <li><b>Golü atan alır.</b> Berabere biterse ilk golü atan kazanır.</li>
+      </ul>
+      <p>Takımların ne yapacağına yalnız kod karar verir. Kod saniyede on kez sorulur: kim nereye koşacak, topa vuracak mı?</p>
+      <div class="sira"><a class="ikinci" href="kurallar.md" target="_blank" rel="noopener">Kâğıdın tamamı</a><a class="ikinci" href="https://github.com/Bortechin/mahalle-ligi" target="_blank" rel="noopener">Kodlar</a></div>
+    </div>
+  </div>
+</section>
+<button id="ac" class="yuvarlak" aria-label="Paneli aç" hidden><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+
+<footer id="kumanda" class="ahsap" hidden>
+  <button id="oynat" class="yuvarlak turuncu" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path class="p1" d="M7 5v14M17 5v14"/><path class="p2" d="M8 5l11 7-11 7z"/></svg></button>
+  <div class="cizelge"><div id="cubuk" role="slider" tabindex="0" aria-label="Maçın anı" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="dolu"></i><span class="isaretler"></span><i class="topuz"></i></div></div>
+  <div class="takim" id="hizlar" role="radiogroup" aria-label="Hız"><button data-hiz="1" aria-checked="true" role="radio">1×</button><button data-hiz="2" role="radio">2×</button><button data-hiz="4" role="radio">4×</button></div>
+  <div class="takim" id="kameralar" role="radiogroup" aria-label="Kamera"><button data-kam="oto" aria-checked="true" role="radio">Oto</button><button data-kam="yayin" role="radio">Yayın</button><button data-kam="kus" role="radio">Kuş</button><button data-kam="omuz" role="radio">Omuz</button><button data-kam="balkon" role="radio">Balkon</button></div>
+  <button id="sesBtn" class="yuvarlak kucuk" aria-label="Sesi kapat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="acik" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="kapali" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  <button id="kaliteBtn" class="yuvarlak kucuk" aria-label="Görüntü ayrıntısı"><svg viewBox="0 0 24 24"><path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/></svg></button>
+  <button id="tam" class="yuvarlak kucuk" aria-label="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</footer>
+
+<div id="perde"><div class="levha ahsap"><h1>Mahalle Ligi</h1><p id="perdeYazi">Mahalle kuruluyor</p><div class="yol"><i></i></div></div></div>
+<div id="ipucu" role="status"></div>
+<noscript><p style="padding:2rem;color:#fff1da">Oyun için tarayıcında JavaScript açık olmalı.</p></noscript>
+</body>
+</html>
